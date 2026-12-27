@@ -63,7 +63,6 @@ class Loop
         // At this time, the lock will timeout.
         $deadlineTs = microtime(true) + $timeout;
 
-        $result = null;
         for ($i = 0; $this->looping && microtime(true) < $deadlineTs; ++$i) { // @phpstan-ignore booleanAnd.leftAlwaysTrue
             $result = $code();
             if (!$this->looping) { // @phpstan-ignore booleanNot.alwaysFalse

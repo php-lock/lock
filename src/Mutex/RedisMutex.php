@@ -41,7 +41,7 @@ class RedisMutex extends AbstractSpinlockWithTokenMutex
     {
         $res = $this->client instanceof \Redis || $this->client instanceof \RedisCluster;
 
-        \assert($res === !$this->client instanceof PredisClientInterface);
+        \assert($res !== $this->client instanceof PredisClientInterface);
 
         return $res;
     }
@@ -107,7 +107,7 @@ class RedisMutex extends AbstractSpinlockWithTokenMutex
             try {
                 //  Will set the key, if it doesn't exist, with a ttl of $expire seconds
                 return $this->client->set($key, $value, ['nx', 'px' => $expireTimeoutMillis]);
-            } catch (\RedisException $e) { // @phpstan-ignore catch.neverThrown
+            } catch (\RedisException $e) {
                 $message = sprintf(
                     'Failed to acquire lock for key \'%s\'',
                     $key
@@ -161,7 +161,7 @@ class RedisMutex extends AbstractSpinlockWithTokenMutex
             }, $arguments);
 
             try {
-                return $this->client->eval($luaScript, [...$keys, ...$arguments], count($keys));
+                return $this->client->eval($luaScript, [...$keys, ...$arguments], count($keys)); // @phpstan-ignore argument.type, argument.type
             } catch (\RedisException $e) {
                 throw new LockReleaseException('Failed to release lock', 0, $e);
             }
